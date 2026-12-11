@@ -32,7 +32,7 @@
 - 내보내기: 스킨 PNG(캔버스 `<canvas>` 기반), 투명 위젯 PNG(170×최대 600px, 네이버 위젯 등록 화면 고지 기준)
 
 ### 가이드 블로그 (`app/blog`, `data/blogPosts.ts`)
-- `data/blogPosts.ts` 배열(현재 24개 글) 단일 소스에서 `generateStaticParams`로 정적 페이지 생성
+- `data/blogPosts.ts` 배열(현재 22개 글) 단일 소스에서 `generateStaticParams`로 정적 페이지 생성
 - 글마다 목차, 관련글, Article/BreadcrumbList 구조화 데이터
 - 선택 필드 `updatedAt`이 있으면 sitemap `lastmod`와 JSON-LD `dateModified`에 반영(`app/sitemap.xml/route.ts`)
 - `/guide/blog-seo`, `/guide/thumbnail` 등 별도 가이드 페이지, `/skin-maker`에는 FAQPage 스키마
@@ -126,7 +126,7 @@ components/
   ControlPanel.tsx / ThumbnailPreview.tsx  썸네일 메이커 하위 컴포넌트
   AdBanner.tsx SiteHeader.tsx SiteFooter.tsx HomeSeoContent.tsx
   local/              로컬 편집기 컴포넌트, remotion/(sync:clip 복사본)
-data/blogPosts.ts     블로그 글 데이터(단일 소스, 24편)
+data/blogPosts.ts     블로그 글 데이터(단일 소스, 22편)
 lib/constants.ts       사이트 URL, AdSense/GA ID, 폰트 목록 등 상수
 lib/types.ts           공용 타입
 lib/local/             로컬 편집기 서버 공통(guard, 경로 검증)
