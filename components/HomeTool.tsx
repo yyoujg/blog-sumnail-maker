@@ -695,7 +695,7 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
                   <p className="text-xs text-gray-500">글 구조부터 이미지 삽입까지</p>
                 </div>
               </Link>
-              <Link href="/blog/blog-writing-tips" className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition bg-[#f5f5f0]">
+              <Link href="/blog/blog-title-formula-ctr" className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition bg-[#f5f5f0]">
                 <span className="text-xl mt-0.5">🔤</span>
                 <div>
                   <p className="text-sm font-bold text-gray-900 mb-0.5">조회수 잘 나오는 제목 쓰는 법</p>

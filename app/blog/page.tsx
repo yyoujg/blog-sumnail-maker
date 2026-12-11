@@ -92,7 +92,6 @@ const CATEGORIES: Category[] = [
     slugs: [
       'blog-title-formula-ctr',
       'blog-writing-basic-structure',
-      'blog-writing-tips',
     ],
   },
   {
@@ -101,7 +100,6 @@ const CATEGORIES: Category[] = [
     icon: <Sprout className="w-4 h-4" />,
     slugs: [
       'naver-blog-increase-visitors',
-      'raise-blog-index-case-study',
       'blog-real-experience',
     ],
   },
@@ -144,7 +142,7 @@ const PILLAR_SLUGS = [
   'naver-blog-thumbnail-size',
   'blog-keyword-strategy-complete',
   'blog-photo-tips',
-  'blog-writing-tips',
+  'blog-writing-basic-structure',
   'blog-monetization-guide',
 ] as const;
 
