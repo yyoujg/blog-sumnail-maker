@@ -265,7 +265,7 @@ export default function ControlPanel({
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">강조 색상</label>
               <ColorSwatches colors={ACCENT_COLORS} selected={accentColor} onSelect={setAccentColor} />
-              <p className="text-xs text-gray-400 mt-2">제목에서 *단어*처럼 감싸면 강조 색이 적용됩니다</p>
+              <p className="text-xs text-gray-600 mt-2">제목에서 *단어*처럼 감싸면 강조 색이 적용됩니다</p>
             </div>
             {outlineWidth !== undefined && setOutlineWidth && (
               <div>
@@ -364,7 +364,7 @@ export default function ControlPanel({
                   <button
                     type="button"
                     onClick={() => { setTextOffsetX(0); setTextOffsetY(0); }}
-                    className="text-xs text-gray-400 hover:text-gray-700 transition"
+                    className="text-xs text-gray-600 hover:text-gray-700 transition"
                   >
                     위치 초기화
                   </button>
@@ -440,12 +440,12 @@ export default function ControlPanel({
                       onChange={(e) => setBgScale(Number(e.target.value))}
                       className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-800"
                     />
-                    <p className="text-xs text-gray-400 mt-1">미리보기에서 드래그로 위치를 조절할 수 있습니다</p>
+                    <p className="text-xs text-gray-600 mt-1">미리보기에서 드래그로 위치를 조절할 수 있습니다</p>
                     {bgScale !== 100 && (
                       <button
                         type="button"
                         onClick={() => setBgScale(100)}
-                        className="text-xs text-gray-400 hover:text-gray-700 transition mt-1"
+                        className="text-xs text-gray-600 hover:text-gray-700 transition mt-1"
                       >
                         확대 초기화
                       </button>
@@ -500,7 +500,7 @@ export default function ControlPanel({
                   <button
                     type="button"
                     onClick={() => setBandDarkness(100)}
-                    className="text-xs text-gray-400 hover:text-gray-700 transition mt-1"
+                    className="text-xs text-gray-600 hover:text-gray-700 transition mt-1"
                   >
                     어둡기 초기화
                   </button>
