@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { BookOpen, RotateCcw } from 'lucide-react';
@@ -283,6 +283,9 @@ const STYLE_PRESETS: readonly StylePreset[] = [
 
 const DEFAULT_PRESET = STYLE_PRESETS[0];
 
+// ponytail: 문구와 스타일만 저장한다. 올린 사진과 세부 조정값까지 필요해지면 스킨 메이커처럼 전체 상태를 저장한다.
+const DRAFT_KEY = 'blogkit-thumbnail-draft';
+
 export type HomeToolInitial = { title?: string; subtitle?: string; category?: string; bgImage?: string; presetId?: string };
 // embedded/initial/onSave: 로컬 편집기(/local)가 글 폴더의 사진을 들고 열어 PNG를 글 폴더에 저장할 때 쓴다. 기본 동작은 그대로.
 export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { seoAfterTool?: React.ReactNode; embedded?: boolean; initial?: HomeToolInitial; onSave?: (dataUrl: string) => Promise<void> | void }) {
@@ -328,10 +331,30 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
   const previewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
+  const applyText = (text: { title: string; subtitle: string; category: string }) => {
+    setTitle(text.title);
+    setSubtitle(text.subtitle);
+    setCategory(text.category);
+  };
+
   const applyPreset = (preset: StylePreset) => {
-    setTitle(preset.title);
-    setSubtitle(preset.subtitle);
-    setCategory(preset.category);
+    // 예시 문구가 그대로인 칸만 새 예시로 바꾸고, 직접 쓴 칸은 유지한다.
+    if (STYLE_PRESETS.some((p) => p.title === title)) setTitle(preset.title);
+    if (STYLE_PRESETS.some((p) => p.subtitle === subtitle)) setSubtitle(preset.subtitle);
+    if (STYLE_PRESETS.some((p) => p.category === category || p.categoryOptions?.includes(category))) setCategory(preset.category);
+    applyStyle(preset);
+  };
+
+  const resetTool = () => {
+    applyText({ title: base.title, subtitle: base.subtitle, category: base.category, ...initial });
+    applyStyle(base);
+    if (initial?.bgImage) {
+      setBgType('image');
+      setBgImage(initial.bgImage);
+    }
+  };
+
+  const applyStyle = (preset: StylePreset) => {
     setBgType(preset.bgType);
     setBgColor(preset.bgColor);
     setBgImage(preset.bgImage || null);
@@ -359,6 +382,35 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
     setSubtitleColor(preset.subtitleColor);
     setActivePresetId(preset.id);
   };
+
+  const draftReadyRef = useRef(false);
+
+  useEffect(() => {
+    if (embedded) return;
+    queueMicrotask(() => {
+      try {
+        const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
+        if (draft) {
+          const preset = STYLE_PRESETS.find((p) => p.id === draft.presetId);
+          if (preset) applyStyle(preset);
+          applyText({ title: String(draft.title ?? ''), subtitle: String(draft.subtitle ?? ''), category: String(draft.category ?? '') });
+        }
+      } catch {
+        /* 손상된 저장값 무시 */
+      }
+      draftReadyRef.current = true;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (embedded || !draftReadyRef.current) return;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, subtitle, category, presetId: activePresetId }));
+    } catch {
+      /* 저장 공간을 쓸 수 없으면 건너뛴다 */
+    }
+  }, [embedded, title, subtitle, category, activePresetId]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -508,11 +560,11 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
           <div className="flex items-start gap-3 mb-4">
             <BookOpen className="w-6 h-6 text-gray-900 flex-shrink-0 mt-0.5" aria-hidden />
             <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">BlogKit</p>
+              <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-1">BlogKit</p>
               <h1 id="site-intro-heading" className="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
                 네이버 블로그 CTR·검색유입·썸네일 전략
               </h1>
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-gray-600 mt-2">
                 검색 노출·제목·키워드·썸네일 문구를 다루는 가이드 허브 — 실습용 무료 도구 포함
               </p>
             </div>
@@ -535,7 +587,7 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
             </p>
           </div>
           <div className="mt-8">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">핵심 가이드</p>
+            <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3">핵심 가이드</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {pillarPosts.map((post) => (
                 <Link
@@ -544,7 +596,7 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
                   className="block p-4 bg-[#f5f5f0] rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all"
                 >
                   <p className="text-sm font-bold text-gray-900 leading-snug mb-1">{post.title}</p>
-                  <p className="text-xs text-gray-500 line-clamp-2">{post.summary}</p>
+                  <p className="text-xs text-gray-600 line-clamp-2">{post.summary}</p>
                 </Link>
               ))}
             </div>
@@ -587,14 +639,14 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
           <>
               {/* 도구 안내 헤더 */}
               <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">무료 도구</p>
+                <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-2">무료 도구</p>
                 <h2 className="text-xl font-bold text-gray-900 mb-1">썸네일 만들기</h2>
-                <p className="text-sm text-gray-500 mb-6">프리셋을 고르고 제목만 바꾸면 됩니다. 가입 없이 PNG로 저장하세요.</p>
+                <p className="text-sm text-gray-600 mb-6">프리셋을 고르고 제목만 바꾸면 됩니다. 가입 없이 PNG로 저장하세요.</p>
               </div>
 
               {/* 스타일 프리셋 선택 */}
               <div className="mb-6">
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">스타일 선택</p>
+                <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3">스타일 선택</p>
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
                   {STYLE_PRESETS.map((preset) => (
                     <button
@@ -610,15 +662,13 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
                       {preset.label}
                     </button>
                   ))}
-                  {activePresetId && (
                     <button
-                      onClick={() => setActivePresetId(null)}
-                      className="flex-shrink-0 flex items-center gap-1.5 rounded-xl border border-gray-200 hover:border-gray-300 px-3 py-2 text-xs font-semibold text-gray-400 hover:text-gray-600 transition"
+                      onClick={resetTool}
+                      className="flex-shrink-0 flex items-center gap-1.5 rounded-xl border border-gray-200 hover:border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 hover:text-gray-600 transition"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       초기화
                     </button>
-                  )}
                 </div>
               </div>
 
@@ -686,34 +736,34 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
       {isDownloadDone && (
         <section className="px-4 md:px-8 py-6 bg-white border-t border-gray-100">
           <div className="max-w-6xl mx-auto">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">다운로드 완료 - 다음 단계</p>
+            <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-4">다운로드 완료 - 다음 단계</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <Link href="/blog/how-to-make-blog-thumbnail" className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition bg-[#f5f5f0]">
                 <span className="text-xl mt-0.5">📝</span>
                 <div>
                   <p className="text-sm font-bold text-gray-900 mb-0.5">이 썸네일로 글 쓰는 법</p>
-                  <p className="text-xs text-gray-500">글 구조부터 이미지 삽입까지</p>
+                  <p className="text-xs text-gray-600">글 구조부터 이미지 삽입까지</p>
                 </div>
               </Link>
               <Link href="/blog/blog-title-formula-ctr" className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition bg-[#f5f5f0]">
                 <span className="text-xl mt-0.5">🔤</span>
                 <div>
                   <p className="text-sm font-bold text-gray-900 mb-0.5">조회수 잘 나오는 제목 쓰는 법</p>
-                  <p className="text-xs text-gray-500">클릭률 2배 높이는 제목 공식</p>
+                  <p className="text-xs text-gray-600">클릭률 2배 높이는 제목 공식</p>
                 </div>
               </Link>
               <Link href="/skin-maker" className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition bg-[#f5f5f0]">
                 <span className="text-xl mt-0.5">🎨</span>
                 <div>
                   <p className="text-sm font-bold text-gray-900 mb-0.5">블로그 스킨도 같은 톤으로</p>
-                  <p className="text-xs text-gray-500">무료 스킨메이커로 상단 영역 통일</p>
+                  <p className="text-xs text-gray-600">무료 스킨메이커로 상단 영역 통일</p>
                 </div>
               </Link>
               <Link href="/blog/blog-monetization-guide" className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition bg-[#f5f5f0]">
                 <span className="text-xl mt-0.5">💰</span>
                 <div>
                   <p className="text-sm font-bold text-gray-900 mb-0.5">블로그 수익화 시작하기</p>
-                  <p className="text-xs text-gray-500">애드포스트·체험단·CPA 연결법</p>
+                  <p className="text-xs text-gray-600">애드포스트·체험단·CPA 연결법</p>
                 </div>
               </Link>
             </div>
@@ -724,7 +774,7 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
       {/* ── 가이드 글 목록 ── */}
       <section aria-labelledby="home-posts-heading" className="px-4 md:px-8 py-8 md:py-10 bg-white border-t border-gray-200">
         <div className="max-w-6xl mx-auto">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">가이드 글</p>
+          <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-1">가이드 글</p>
           <h2 id="home-posts-heading" className="text-xl font-bold text-gray-900 mb-6">
             네이버 블로그 운영 실전 가이드
           </h2>
@@ -738,9 +788,9 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
                   href={`/blog/${post.slug}`}
                   className="block p-4 bg-[#f5f5f0] rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all"
                 >
-                  <p className="text-xs text-gray-400 mb-1">{post.date}</p>
+                  <p className="text-xs text-gray-600 mb-1">{post.date}</p>
                   <p className="text-sm font-bold text-gray-900 leading-snug mb-1">{post.title}</p>
-                  <p className="text-xs text-gray-500 line-clamp-2">{post.summary}</p>
+                  <p className="text-xs text-gray-600 line-clamp-2">{post.summary}</p>
                 </Link>
               ))}
           </div>
@@ -758,7 +808,7 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
       {/* 인기 템플릿 */}
       <section id="popular-templates" className="px-4 md:px-8 py-8 md:py-10 border-t border-gray-200">
         <div className="max-w-6xl mx-auto">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">인기 템플릿</p>
+          <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-2">인기 템플릿</p>
           <h2 className="text-xl font-bold text-gray-900 mb-6">클릭률 높은 썸네일 스타일</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {STYLE_PRESETS.map((preset) => (

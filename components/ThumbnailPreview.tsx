@@ -336,7 +336,7 @@ export default function ThumbnailPreview({
           <h3 className="text-left font-semibold text-gray-800">
             미리보기 (1:1 비율)
           </h3>
-          <p className="text-xs text-gray-400 mt-1 leading-snug">
+          <p className="text-xs text-gray-600 mt-1 leading-snug">
             {downloadScale === 'original'
               ? bgType === 'image' && bgImage
                 ? '원본 해상도 / 정사각형 자르기와 배경 확대를 적용한 크기로 저장'
@@ -617,7 +617,7 @@ export default function ThumbnailPreview({
               placeholder="blog_thumbnail"
               className="flex-1 px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-gray-500"
             />
-            <span className="text-xs text-gray-400">.{downloadFormat}</span>
+            <span className="text-xs text-gray-600">.{downloadFormat}</span>
           </div>
         </div>
         {downloadFormat === 'jpg' && (
@@ -652,7 +652,7 @@ export default function ThumbnailPreview({
         <div className="bg-white border border-[#e5e7eb] rounded-2xl p-4 flex items-center justify-between gap-4">
           <div>
             <p className="font-semibold text-sm text-gray-800 mb-0.5">썸네일만으로는 부족합니다</p>
-            <p className="text-xs text-gray-400">제목 · 키워드 · 글 구조가 조회수를 결정합니다</p>
+            <p className="text-xs text-gray-600">제목 · 키워드 · 글 구조가 조회수를 결정합니다</p>
           </div>
           <Link
             href="/guide/blog-seo"
@@ -675,7 +675,7 @@ export default function ThumbnailPreview({
         </div>
       )}
 
-      <p className="text-xs text-gray-400 mt-6 text-center">
+      <p className="text-xs text-gray-600 mt-6 text-center">
         * 생성된 이미지는 1:1 정방형 사이즈로 네이버 블로그에 최적화되어 있습니다.
       </p>
     </div>
