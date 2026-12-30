@@ -17,7 +17,8 @@
 - 배경: 단색 또는 이미지 업로드(`FileReader` → base64), 드래그로 위치 조절, 확대/축소, 90° 회전
 - 프레임: `none / solid / double / corners / band` 5종, 오버레이 어둡게(%)
 - 폰트 11종(`lib/constants.ts`의 `FONTS` — Black Han Sans, Jua, Pretendard, GmarketSans, 손글씨 계열 등)
-- 스타일 프리셋 7종(아웃라인·감성·보더·골드·클래식·팝·미니멀) — 클릭 한 번으로 배경·폰트·프레임·텍스트 전부 교체
+- 스타일 프리셋 10종(푸드팝·감성·보더·골드·클래식·포차·옐로·디저트·임팩트·박스): 클릭 한 번으로 배경·폰트·프레임 교체. 문구는 직접 쓴 칸을 유지하고 예시 그대로인 칸만 교체
+- 문구와 선택한 스타일은 `localStorage`에 저장해 새로고침 후 복원(업로드한 사진과 세부 조정값은 저장하지 않음). `초기화`로 처음 상태 복귀
 - 내보내기: `html2canvas`로 PNG/JPG, 1× 또는 2× 스케일
 
 ### 스킨메이커 (`components/SkinMakerTool.tsx` — `/skin-maker`)

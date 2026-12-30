@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { BookOpen, RotateCcw } from 'lucide-react';
@@ -283,6 +283,9 @@ const STYLE_PRESETS: readonly StylePreset[] = [
 
 const DEFAULT_PRESET = STYLE_PRESETS[0];
 
+// ponytail: 문구와 스타일만 저장한다. 올린 사진과 세부 조정값까지 필요해지면 스킨 메이커처럼 전체 상태를 저장한다.
+const DRAFT_KEY = 'blogkit-thumbnail-draft';
+
 export type HomeToolInitial = { title?: string; subtitle?: string; category?: string; bgImage?: string; presetId?: string };
 // embedded/initial/onSave: 로컬 편집기(/local)가 글 폴더의 사진을 들고 열어 PNG를 글 폴더에 저장할 때 쓴다. 기본 동작은 그대로.
 export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { seoAfterTool?: React.ReactNode; embedded?: boolean; initial?: HomeToolInitial; onSave?: (dataUrl: string) => Promise<void> | void }) {
@@ -328,10 +331,30 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
   const previewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
+  const applyText = (text: { title: string; subtitle: string; category: string }) => {
+    setTitle(text.title);
+    setSubtitle(text.subtitle);
+    setCategory(text.category);
+  };
+
   const applyPreset = (preset: StylePreset) => {
-    setTitle(preset.title);
-    setSubtitle(preset.subtitle);
-    setCategory(preset.category);
+    // 예시 문구가 그대로인 칸만 새 예시로 바꾸고, 직접 쓴 칸은 유지한다.
+    if (STYLE_PRESETS.some((p) => p.title === title)) setTitle(preset.title);
+    if (STYLE_PRESETS.some((p) => p.subtitle === subtitle)) setSubtitle(preset.subtitle);
+    if (STYLE_PRESETS.some((p) => p.category === category || p.categoryOptions?.includes(category))) setCategory(preset.category);
+    applyStyle(preset);
+  };
+
+  const resetTool = () => {
+    applyText({ title: base.title, subtitle: base.subtitle, category: base.category, ...initial });
+    applyStyle(base);
+    if (initial?.bgImage) {
+      setBgType('image');
+      setBgImage(initial.bgImage);
+    }
+  };
+
+  const applyStyle = (preset: StylePreset) => {
     setBgType(preset.bgType);
     setBgColor(preset.bgColor);
     setBgImage(preset.bgImage || null);
@@ -359,6 +382,35 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
     setSubtitleColor(preset.subtitleColor);
     setActivePresetId(preset.id);
   };
+
+  const draftReadyRef = useRef(false);
+
+  useEffect(() => {
+    if (embedded) return;
+    queueMicrotask(() => {
+      try {
+        const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null');
+        if (draft) {
+          const preset = STYLE_PRESETS.find((p) => p.id === draft.presetId);
+          if (preset) applyStyle(preset);
+          applyText({ title: String(draft.title ?? ''), subtitle: String(draft.subtitle ?? ''), category: String(draft.category ?? '') });
+        }
+      } catch {
+        /* 손상된 저장값 무시 */
+      }
+      draftReadyRef.current = true;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (embedded || !draftReadyRef.current) return;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, subtitle, category, presetId: activePresetId }));
+    } catch {
+      /* 저장 공간을 쓸 수 없으면 건너뛴다 */
+    }
+  }, [embedded, title, subtitle, category, activePresetId]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -610,15 +662,13 @@ export function HomeTool({ seoAfterTool, embedded = false, initial, onSave }: { 
                       {preset.label}
                     </button>
                   ))}
-                  {activePresetId && (
                     <button
-                      onClick={() => setActivePresetId(null)}
+                      onClick={resetTool}
                       className="flex-shrink-0 flex items-center gap-1.5 rounded-xl border border-gray-200 hover:border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 hover:text-gray-600 transition"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       초기화
                     </button>
-                  )}
                 </div>
               </div>
 
